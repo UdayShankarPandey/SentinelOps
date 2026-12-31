@@ -29,7 +29,8 @@
   <a href="#quick-start"><strong>Quick Start</strong></a> &nbsp;·&nbsp;
   <a href="#deployment"><strong>Deploy</strong></a> &nbsp;·&nbsp;
   <a href="#verification-snapshot"><strong>Tests</strong></a> &nbsp;·&nbsp;
-  <a href="#documentation--adrs"><strong>Docs</strong></a>
+  <a href="#documentation--adrs"><strong>Docs</strong></a> &nbsp;·&nbsp;
+  <a href="#code0-usage-experience"><strong>Code0</strong></a>
 </p>
 
 </div>
@@ -357,6 +358,37 @@ The login-screen demo hint box is hidden by default unless `VITE_SHOW_DEMO_HINT=
 - [ADR-007 — Deployment Topology](docs/decisions/ADR-007-deployment-topology.md)
 
 </details>
+
+---
+
+## Code0 Usage Experience
+
+During the development of **SentinelOps**, I used the **Code0 (`frigga.code0`)** VS Code extension across core backend, database, security, and frontend workflows. Below are five specific development activities where Code0 was utilized:
+
+### 1. Project Architecture & Modular Backend Scaffolding
+- **How Code0 Helped:** Generated the initial Express.js and Node.js modular monolith hierarchy (`server/src/config/`, `middleware/`, `modules/`, `queues/`, `workers/`, `sockets/`, and `shared/`) along with standardized `/api/v1` routing templates and centralized error-handling middleware.
+- **What I Independently Verified:** Audited route-to-service bindings across each domain module, verified HTTP status codes across success and failure paths, and checked that asynchronous handlers properly forwarded errors via `next(err)` to the centralized error middleware without unhandled promise rejections.
+- **Final Outcome:** Established a clean, decoupled backend architecture that kept business rules separated from transport routing and made subsequent module additions straightforward.
+
+### 2. Authentication, JWT Lifecycle & Cross-Origin Cookie Security
+- **How Code0 Helped:** Assisted in structuring the authentication flow (`/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/refresh`, `/api/v1/auth/logout`), including short-lived HS256 access JWT signing, rotating SHA-256-hashed refresh sessions, `bcryptjs` password hashing, and `HttpOnly` cookie configuration.
+- **What I Independently Verified:** Tested token expiry, refresh rotation, reuse detection, logout revocation, and cross-domain cookie attributes (`COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`, matching `clearCookie` options, and double-submit `X-CSRF-Token`) between the Vercel frontend and Render backend, and manually verified route mounting under `/api/v1/auth` to prevent path mismatches.
+- **Final Outcome:** Delivered a functional, cross-origin authentication system supporting persistent sessions and protected REST/Socket.IO endpoints in both local and deployed environments.
+
+### 3. MongoDB Data Modeling & Redis Queue / Cache Integration
+- **How Code0 Helped:** Drafted Mongoose schemas with validation constraints, compound indexes, partial unique indexes (such as active alert fingerprint deduplication), append-only hooks (`auditLogs`, `incidentEvents`), and Redis/BullMQ connection and queue adapter helpers.
+- **What I Independently Verified:** Checked schema field types, required validators, and index creation against MongoDB Atlas (verifying replica-set transaction support), and tested TLS Redis (`rediss://`) connectivity and BullMQ queue boot against Upstash Redis alongside the explicit dev/test-only memory queue adapter when `MONGODB_URI` and `REDIS_URL` are not running locally.
+- **Final Outcome:** Achieved reliable tenant-scoped persistence, idempotent background processing, and predictable connection handling across local and cloud environments.
+
+### 4. Request Validation & Edge-Case Error Handling
+- **How Code0 Helped:** Proposed Zod input validation rules for incoming payloads, route params, and query strings covering malformed IDs, missing required fields, semantic constraints (such as `intervalSeconds >= 30`), duplicate records, and unauthorized access attempts.
+- **What I Independently Verified:** Tested malformed JSON bodies (`400`), invalid 24-hex ObjectIds (`400`/`404`), duplicate unique keys (`409`), semantic validation failures (`422`), expired tokens (`401`), and RBAC/cross-tenant denials (`403`/`404`) via automated Vitest + Supertest checks to confirm normalized JSON error envelopes with `requestId` rather than raw stack traces.
+- **Final Outcome:** Hardened API endpoints against invalid client inputs and ensured predictable error contracts for the React UI.
+
+### 5. React Frontend API Integration & Environment Configuration
+- **How Code0 Helped:** Helped wire React components to the backend REST API using a centralized API client (`client/src/lib/apiClient.ts`) with build-time frontend URLs (`VITE_API_BASE_URL`, `VITE_SOCKET_URL`) paired with backend origin settings (`CLIENT_ORIGIN`, `APP_BASE_URL`), loading/empty/error states, and toast notifications.
+- **What I Independently Verified:** Verified end-to-end flows (registration, login, single-flight refresh, CRUD operations, Socket.IO room authorization, and cross-domain CORS preflight/cookie headers) across local development and the Render + Vercel deployment configuration, including gating the local demo seed hint behind `VITE_SHOW_DEMO_HINT=true`.
+- **Final Outcome:** Completed a responsive, end-to-end MERN + TypeScript console with clean communication between the React client and Express/MongoDB/Redis backend.
 
 ---
 
