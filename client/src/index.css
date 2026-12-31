@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #090c11;
+    color: #e6edf5;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-canvas;
+  }
+
+  /* Subtle dark scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #090c11;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #222d3d;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-lg border border-border bg-surface;
+  }
+  .panel-elevated {
+    @apply rounded-lg border border-border bg-surface-elevated;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply btn bg-sky-500 text-slate-950 hover:bg-sky-400;
+  }
+  .btn-secondary {
+    @apply btn border border-border-strong bg-surface-elevated text-ink hover:bg-surface-hover;
+  }
+  .btn-danger {
+    @apply btn border border-red-500/40 bg-red-500/15 text-red-300 hover:bg-red-500/25;
+  }
+  .btn-ghost {
+    @apply btn text-ink-secondary hover:bg-surface-hover hover:text-ink;
+  }
+  .input {
+    @apply w-full rounded-md border border-border-strong bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50;
+  }
+  .select {
+    @apply rounded-md border border-border-strong bg-canvas px-2.5 py-1.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50;
+  }
+  .label {
+    @apply block text-xs font-medium text-ink-secondary;
+  }
+  .mono-num {
+    @apply font-mono tabular-nums;
+  }
+}
