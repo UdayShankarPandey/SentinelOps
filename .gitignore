@@ -1,0 +1,27 @@
+# Environment & secrets (never commit real .env files)
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+.pnp/
+
+# Build outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Logs & temp
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Test / local data
+.mongodb-memory/
+*.dump
+*.gz
+tmp/

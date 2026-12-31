@@ -1,0 +1,37 @@
+{
+  "name": "sentinelops",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SentinelOps — Multi-tenant Intelligent Operations & Incident Management Platform",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,worker,client -c cyan,magenta,green \"npm --workspace=server run dev\" \"npm --workspace=server run worker\" \"npm --workspace=client run dev\"",
+    "dev:memory": "concurrently -n stack,client -c cyan,green \"npm --workspace=server run dev:memory\" \"npm --workspace=client run dev\"",
+    "build": "npm --workspace=server run build && npm --workspace=client run build",
+    "typecheck": "npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "lint": "eslint . --max-warnings=0",
+    "format:check": "prettier --check \"{server,client}/src/**/*.{ts,tsx,css,json}\"",
+    "test": "npm --workspace=server run test && npm --workspace=client run test",
+    "test:server": "npm --workspace=server run test",
+    "test:client": "npm --workspace=client run test",
+    "seed": "npm --workspace=server run seed",
+    "clean": "node -e \"['server/dist','client/dist'].forEach(d=>require('fs').rmSync(d,{recursive:true,force:true}))\""
+  },
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "concurrently": "9.1.0",
+    "eslint": "9.17.0",
+    "eslint-plugin-react-hooks": "5.0.0",
+    "eslint-plugin-react-refresh": "0.4.16",
+    "globals": "15.14.0",
+    "prettier": "3.4.2",
+    "typescript": "5.7.2",
+    "typescript-eslint": "8.18.1"
+  }
+}
