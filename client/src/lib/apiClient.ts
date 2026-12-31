@@ -24,7 +24,11 @@ export class ApiError extends Error {
   }
 }
 
-// Access token lives strictly in memory (never localStorage) to minimize XSS exposure
+const CSRF_STORAGE_KEY = 'sentinelops_csrf_token';
+
+// Access token lives strictly in memory (never localStorage) to minimize XSS exposure.
+// Only the non-secret CSRF double-submit token is mirrored in localStorage so cross-domain
+// deployments (e.g., Vercel frontend + Render API) retain it across full page reloads.
 let accessToken: string | null = null;
 let activeOrgId: string | null = null;
 let csrfToken: string | null = null;
@@ -37,9 +41,29 @@ function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+function readStoredCsrf(): string | null {
+  try {
+    return localStorage.getItem(CSRF_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredCsrf(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(CSRF_STORAGE_KEY, token);
+    else localStorage.removeItem(CSRF_STORAGE_KEY);
+  } catch {
+    // Ignore storage restriction errors
+  }
+}
+
 export function setAuthState(token: string | null, csrf?: string | null) {
   accessToken = token;
-  if (csrf !== undefined) csrfToken = csrf;
+  if (csrf !== undefined) {
+    csrfToken = csrf;
+    writeStoredCsrf(csrf);
+  }
 }
 
 export function setActiveOrgHeader(orgId: string | null) {
@@ -51,7 +75,7 @@ export function getAccessToken(): string | null {
 }
 
 export function getCsrfToken(): string | null {
-  return csrfToken || readCookie('sops_csrf');
+  return csrfToken || readStoredCsrf() || readCookie('sops_csrf');
 }
 
 export function registerAuthCallbacks(callbacks: {

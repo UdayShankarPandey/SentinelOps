@@ -8,10 +8,19 @@
 5. Optionally seed simulated demo data: `docker compose exec api node server/dist/scripts/seed.js`.
 6. Verify probes: `GET /health/live` (200) and `GET /health/ready` (200 with MongoDB + Redis + worker heartbeat).
 
-## Option 2 — Managed PaaS / Split Hosting
-- Frontend: static build (`client/dist`) on Vercel/Netlify/Cloudflare Pages.
-- API & Worker: separate container/service deployments (API requires WebSocket support for Socket.IO; Worker requires persistent background runtime).
-- Data: MongoDB Atlas (replica set recommended for multi-document transactions) + Managed Redis (Upstash/ElastiCache/Redis Cloud with TLS).
+## Option 2 — Render (API + Worker) + Vercel (Frontend)
+1. **MongoDB Atlas & Upstash Redis:** Ensure your Atlas Network Access allows Render outbound IPs (or temporary restricted VPC/allowlist per your plan). Copy the TLS `rediss://` URL from Upstash.
+2. **Render Blueprint:** Connect the GitHub repo on Render and apply [render.yaml](../../render.yaml). It creates two services:
+   - `sentinelops-api` (`web`, `node server/dist/server.js`, health check `/health/live`)
+   - `sentinelops-worker` (`worker`, `node server/dist/workers/index.js`)
+   - Fill in `MONGODB_URI`, `REDIS_URL`, `APP_BASE_URL` (`https://sentinelops-api.onrender.com`), `CLIENT_ORIGIN` (`https://<your-app>.vercel.app`), and share identical `ACCESS_TOKEN_SECRET` / `REFRESH_TOKEN_SECRET` between API & worker (env validation enforces ≥32 chars).
+   - Note: `NODE_ENV=production`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`, `QUEUE_DRIVER=bullmq`, `ALLOW_PRIVATE_NETWORK_CHECKS=false`.
+3. **Vercel Frontend:** Import the repo on Vercel with **Root Directory = `client`**. Vercel reads [client/vercel.json](../../client/vercel.json) for SPA rewrites and security headers. Set build-time env vars:
+   - `VITE_API_BASE_URL=https://<your-render-api>.onrender.com/api/v1`
+   - `VITE_SOCKET_URL=https://<your-render-api>.onrender.com`
+4. **Update `CLIENT_ORIGIN` on Render** to match your final Vercel production URL (no trailing slash). Also re-deploy API if changed.
+5. **Important Cross-Domain Note:** Cross-domain refresh cookies (`*.vercel.app` ↔ `*.onrender.com`) require `COOKIE_SECURE=true` and `COOKIE_SAME_SITE=none`. Safari/strict privacy modes that block third-party cookies may require mapping API and frontend onto subdomains of the same custom domain (e.g. `app.yourdomain.com` + `api.yourdomain.com` with `COOKIE_SAME_SITE=lax`)!
+6. **Upstash Quota Note:** BullMQ workers poll Redis continuously; monitor Upstash command usage if running on the free tier.
 
 ## Backup, Restore & Rollback
 - MongoDB: scheduled `mongodump --archive --gzip` to encrypted object storage; test restore quarterly into a staging DB using `mongorestore`.

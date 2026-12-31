@@ -1,0 +1,71 @@
+services:
+  - type: web
+    name: sentinelops-api
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev --include-workspace-root --workspace=server && npm --workspace=server run build
+    startCommand: node server/dist/server.js
+    healthCheckPath: /health/live
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: '4000'
+      - key: QUEUE_DRIVER
+        value: bullmq
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: ALLOW_PRIVATE_NETWORK_CHECKS
+        value: 'false'
+      - key: EMAIL_PROVIDER_MODE
+        value: disabled
+      - key: LOG_LEVEL
+        value: info
+      - key: APP_BASE_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+
+  - type: worker
+    name: sentinelops-worker
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev --include-workspace-root --workspace=server && npm --workspace=server run build
+    startCommand: node server/dist/workers/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: QUEUE_DRIVER
+        value: bullmq
+      - key: WORKER_ID
+        value: render-worker-1
+      - key: ALLOW_PRIVATE_NETWORK_CHECKS
+        value: 'false'
+      - key: EMAIL_PROVIDER_MODE
+        value: disabled
+      - key: LOG_LEVEL
+        value: info
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        fromService:
+          type: web
+          name: sentinelops-api
+          envVarKey: ACCESS_TOKEN_SECRET
+      - key: REFRESH_TOKEN_SECRET
+        fromService:
+          type: web
+          name: sentinelops-api
+          envVarKey: REFRESH_TOKEN_SECRET

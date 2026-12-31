@@ -68,8 +68,18 @@ function setSessionCookies(res: Response, refreshToken: string, csrfToken: strin
 
 function clearSessionCookies(res: Response): void {
   const env = getEnv();
-  res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/v1/auth' });
-  res.clearCookie(env.CSRF_COOKIE_NAME, { path: '/' });
+  res.clearCookie(REFRESH_COOKIE_NAME, {
+    httpOnly: true,
+    secure: env.COOKIE_SECURE,
+    sameSite: env.COOKIE_SAME_SITE,
+    path: '/api/v1/auth',
+  });
+  res.clearCookie(env.CSRF_COOKIE_NAME, {
+    httpOnly: false,
+    secure: env.COOKIE_SECURE,
+    sameSite: env.COOKIE_SAME_SITE,
+    path: '/',
+  });
 }
 
 export const authRouter = Router();
