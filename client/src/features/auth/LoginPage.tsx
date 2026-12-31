@@ -84,18 +84,20 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="panel-elevated p-4 text-xs text-ink-secondary space-y-1.5">
-          <p className="font-semibold text-ink">Local Demo Seed Accounts</p>
-          <p className="text-ink-muted">
-            If you ran the local demo seed, sign in using one of the seeded emails (e.g.{' '}
-            <code className="font-mono text-ink">admin@acme.sentinelops.local</code>,{' '}
-            <code className="font-mono text-ink">sre@acme.sentinelops.local</code>,{' '}
-            <code className="font-mono text-ink">dev@acme.sentinelops.local</code>,{' '}
-            <code className="font-mono text-ink">viewer@acme.sentinelops.local</code>) with the
-            password configured in <code className="font-mono">SEED_DEMO_PASSWORD</code> (see
-            README).
-          </p>
-        </div>
+        {import.meta.env.VITE_SHOW_DEMO_HINT === 'true' && (
+          <div className="panel-elevated p-4 text-xs text-ink-secondary space-y-1.5">
+            <p className="font-semibold text-ink">Local Demo Seed Accounts</p>
+            <p className="text-ink-muted">
+              If you ran the local demo seed, sign in using one of the seeded emails (e.g.{' '}
+              <code className="font-mono text-ink">admin@acme.sentinelops.local</code>,{' '}
+              <code className="font-mono text-ink">sre@acme.sentinelops.local</code>,{' '}
+              <code className="font-mono text-ink">dev@acme.sentinelops.local</code>,{' '}
+              <code className="font-mono text-ink">viewer@acme.sentinelops.local</code>) with the
+              password configured in <code className="font-mono">SEED_DEMO_PASSWORD</code> (see
+              README).
+            </p>
+          </div>
+        )}
 
         <p className="text-center text-xs text-ink-secondary">
           New to SentinelOps?{' '}
