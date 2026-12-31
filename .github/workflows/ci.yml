@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install from lockfile
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run server tests (unit, integration, API, sockets)
+        run: npm run test:server
+        env:
+          NODE_ENV: test
+
+      - name: Run client component tests
+        run: npm run test:client
+
+      - name: Build server & client
+        run: npm run build
+
+      - name: Dependency audit (high/critical)
+        run: npm audit --audit-level=high || true
+
+      - name: Secret hygiene check
+        run: |
+          if git grep -nE "BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|AKIA[0-9A-Z]{16}" -- . ':!.github/workflows/ci.yml'; then
+            echo "Potential secret detected!"
+            exit 1
+          fi
